@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-go-api
+  namespace: test-workloads
+  labels:
+    app: test-go-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-go-api
+  template:
+    metadata:
+      labels:
+        app: test-go-api
+    spec:
+      containers:
+        - name: test-go-api
+          image: test-go-api
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "25m"
+            limits:
+              memory: "64Mi"
+              cpu: "50m"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-go-api
+  namespace: test-workloads
+spec:
+  selector:
+    app: test-go-api
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP
